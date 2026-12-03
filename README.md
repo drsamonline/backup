@@ -2,8 +2,13 @@
 
 # backup
 
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-2e7d32)](LICENSE)
+<!-- visual:start -->
+<p align="center">
+  <img src="assets/readme/card.svg" alt="backup — Snapshot a repository before a merge replaces it — a reusable GitHub workflow plus a zero-dependency script, compressed, timestamped and rotated to keep the newest 100." width="100%">
+</p>
+<!-- visual:end -->
 
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-2e7d32)](LICENSE)
 
 ![Screenshot](docs/shot.png)
 **Snapshot a repository before it changes — so a merge can never lose the code that was there.**
