@@ -4,7 +4,7 @@
 
 <!-- visual:start -->
 <p align="center">
-  <img src="assets/readme/card.svg" alt="backup — Snapshot a repository before a merge replaces it — a reusable GitHub workflow plus a zero-dependency script, compressed, timestamped and rotated to keep the newest 100." width="100%">
+  <img src="assets/readme/card.svg" alt="backup: Snapshot a repository before a merge replaces it - a reusable GitHub workflow plus a zero-dependency script, compressed, timestamped and rotated to keep the newest 100." width="100%">
 </p>
 <!-- visual:end -->
 
