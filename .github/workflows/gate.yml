@@ -1,0 +1,33 @@
+name: gate-kit
+
+# The five checks, run where the code changes. A check run by a sweep is a check that runs once.
+#
+# Its own workflow: `backup.yml` is `workflow_dispatch` and `workflow_call` only — it takes a snapshot
+# when asked, never on a push — so a job placed there would never run on the code.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  gate-kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: The five checks, pinned to gate-kit's canonical commit
+        run: |
+          git clone --quiet https://github.com/drsamonline/gate-kit /tmp/gate-kit
+          git -C /tmp/gate-kit checkout --quiet 67be0cae27e2a9bfcc18ffc3583103eb1673131e
+          node /tmp/gate-kit/gate-kit.js links meta claims docs assets

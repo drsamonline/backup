@@ -127,19 +127,3 @@ jobs:
 
   # The five checks, run where the code changes. A check run by a sweep is a check that runs once.
   # Self-contained: its own checkout, Python and Node, and no install — the suite is standard library only.
-  gate-kit:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - name: The five checks, pinned to gate-kit's canonical commit
-        run: |
-          git clone --quiet https://github.com/drsamonline/gate-kit /tmp/gate-kit
-          git -C /tmp/gate-kit checkout --quiet 67be0cae27e2a9bfcc18ffc3583103eb1673131e
-          node /tmp/gate-kit/gate-kit.js links meta claims docs assets
