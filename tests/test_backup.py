@@ -114,7 +114,7 @@ import io, contextlib
 
 def _run_all(failing):
     """Run main() with --all against a fake GitHub. `failing` = names that cannot be dumped."""
-    orig = (B.all_repos, B.dump_one, B.pick_dumps_repo, B.write_manifest, sys.argv)
+    orig = (B.all_repos, B.dump_one, B.pick_dumps_repo, B.write_manifest, B.write_state, sys.argv)
     B.all_repos = lambda owner, token: ["a", "b", "c"]
     B.pick_dumps_repo = lambda *a, **k: "dumps"
     # the stub has to accept what dump_one accepts, or a keyword added to the real
@@ -123,13 +123,18 @@ def _run_all(failing):
     # The manifest is written after the loop and its result is the run's result (F-98),
     # so the loop tests stub it; the manifest's own behaviour is tested separately below.
     B.write_manifest = lambda *a, **k: 0
+    # The state file goes through `write_state`, which reaches the network by way of
+    # `write_via_git` -> `git clone` -> a real GitHub URL. The harness says it runs main()
+    # "against a fake GitHub"; without this stub the all-succeed path — and only that path —
+    # left the harness and tried to clone, so the suite hung instead of finishing.
+    B.write_state = lambda *a, **k: True
     sys.argv = ["backup.py", "--all", "--repo", "drsamonline/x", "--token", "fake"]
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
             rc = B.main()
     finally:
-        B.all_repos, B.dump_one, B.pick_dumps_repo, B.write_manifest, sys.argv = orig
+        B.all_repos, B.dump_one, B.pick_dumps_repo, B.write_manifest, B.write_state, sys.argv = orig
     return rc, buf.getvalue()
 
 rc, out = _run_all({"b"})
@@ -142,18 +147,22 @@ ok("everything backed up -> the run passes", rc == 0)
 ok("...and reports the full count", "backed up 3 of 3" in out)
 
 def _run_all_bad_manifest():
-    orig = (B.all_repos, B.dump_one, B.pick_dumps_repo, B.write_manifest, sys.argv)
+    orig = (B.all_repos, B.dump_one, B.pick_dumps_repo, B.write_manifest, B.write_state, sys.argv)
     B.all_repos = lambda owner, token: ["a"]
     B.pick_dumps_repo = lambda *a, **k: "dumps"
     B.dump_one = lambda *a, **k: True
     B.write_manifest = lambda *a, **k: 1
+    # as in _run_all: write_state reaches the network through write_via_git, and this harness
+    # is meant to run against a fake GitHub. Stubbed here too, or the suite hangs after the
+    # manifest check instead of finishing.
+    B.write_state = lambda *a, **k: True
     sys.argv = ["backup.py", "--all", "--repo", "drsamonline/x", "--token", "fake"]
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
             return B.main()
     finally:
-        B.all_repos, B.dump_one, B.pick_dumps_repo, B.write_manifest, sys.argv = orig
+        B.all_repos, B.dump_one, B.pick_dumps_repo, B.write_manifest, B.write_state, sys.argv = orig
 
 ok("a manifest that could not be written FAILS an otherwise good run", _run_all_bad_manifest() == 1)
 

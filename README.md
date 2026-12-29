@@ -145,7 +145,7 @@ Run it from the workflow by dispatching `backup` with `restore_test: true`.
 
 ```
 python3 tests/test_backup.py
-50 passed, 0 failed
+57 passed, 0 failed
 ```
 
 The tests cover the decisions that must be right — rotation keeps the newest N and deletes
